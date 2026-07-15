@@ -2,7 +2,7 @@
  * Open-Meteo Adapter — REAL API (no key required)
  * https://open-meteo.com/
  */
-import fetch from 'node-fetch';
+import { httpsGetJson } from './httpUtil.js';
 import { wmoCodeToCondition } from '../conditions.js';
 
 const BASE_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -20,8 +20,7 @@ export async function fetchOpenMeteo(lat, lon) {
       forecast_days: 7,
     });
 
-    const res = await fetch(`${BASE_URL}?${params}`, { signal: AbortSignal.timeout(5000) });
-    const json = await res.json();
+    const json = await httpsGetJson(`${BASE_URL}?${params}`);
 
     return {
       name: 'Open-Meteo',
@@ -30,6 +29,7 @@ export async function fetchOpenMeteo(lat, lon) {
       data: normalize(json),
     };
   } catch (err) {
+    console.error(`[Open-Meteo] ❌ ${err.code || ''} ${err.message}`);
     return {
       name: 'Open-Meteo',
       status: 'error',
